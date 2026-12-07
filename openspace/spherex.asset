@@ -409,7 +409,7 @@ asset.meta = {
     SPHEREx in low Earth orbit, with a detector field of view and a smaller
     field of view for the patch currently open in the web app.
   ]],
-  Author = "OpenSpace Team",
+  Author = "OpenSpace Contributors - 2026 Space Apps Team Trailblazer",
   URL = "https://spherex.caltech.edu",
   License = "MIT license"
 }
