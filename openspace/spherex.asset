@@ -345,7 +345,7 @@ local FocusPatch = {
     openspace.setPropertyValueSingle("NavigationHandler.OrbitalNavigator.RetargetAnchor", nil)
     openspace.setPropertyValueSingle("NavigationHandler.OrbitalNavigator.RetargetAim", nil)
     openspace.setPropertyValueSingle("NavigationHandler.PathNavigator.IncludeRoll", true)
-    openspace.setPropertyValueSingle("NavigationHandler.PathNavigator.ApplyIdleBehaviorOnFinish", false)
+    openspace.setPropertyValueSingle("NavigationHandler.PathNavigator.ApplyIdleMotionOnFinish", false)
 
     openspace.navigation.flyToNavigationState({
       Anchor = "SphereXFrame",

@@ -1795,6 +1795,8 @@ async function showInOpenSpace() {
   const giveUp = setTimeout(() => { ws.close(); osBtn.disabled = false; osStatus('OpenSpace did not answer. Start the SPHEREx profile, then try again.', true); }, 2500);
   ws.onopen = () => {
     clearTimeout(giveUp);
+    // OpenSpace 0.22.1 rejects every message ("Unsupported API version") until the client sends this handshake.
+    ws.send(JSON.stringify({ type: 'apiHandshake', apiVersion: { major: 1, minor: 0, patch: 0 } }));
     ws.send(JSON.stringify({ topic: 1, type: 'luascript', payload: { script } }));
     osStatus(`Sent ${m.name || 'this patch'}, ${when.slice(0, 10)}, ${state.fov} arcmin. The picture fills the orange square.`);
     osBtn.disabled = false;

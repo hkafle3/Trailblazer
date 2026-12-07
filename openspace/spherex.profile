@@ -1,14 +1,14 @@
 {
   "assets": [
     "base_blank",
+    "base_keybindings",
     "customization/globebrowsing",
     "events/toggle_sun",
     "nightsky/nightsky",
     "scene/digitaluniverse/digitaluniverse",
     "scene/milkyway/constellations/constellation_art",
-    "scene/milkyway/constellations/constellation_keybinds",
     "scene/milkyway/milkyway/volume",
-    "scene/solarsystem/dwarf_planets/pluto/system",
+    "scene/solarsystem/dwarf_planets/pluto/pluto",
     "scene/solarsystem/planets/earth/earth",
     "scene/solarsystem/planets/earth/layers/colorlayers/blue_marble",
     "scene/solarsystem/planets/earth/layers/heightlayers/blue_marble_height",
@@ -23,9 +23,9 @@
     "scene/solarsystem/planets/saturn/layers/colorlayers/saturn_texture",
     "scene/solarsystem/planets/uranus/layers/colorlayers/uranus_texture",
     "scene/solarsystem/planets/venus/layers/colorlayers/venus_texture",
-    "scene/solarsystem/sun/default_layers",
     "scene/solarsystem/sun/glare",
     "scene/solarsystem/sun/habitablezone",
+    "scene/solarsystem/sun/layers/default_layers",
     "scene/spherex/spherex"
   ],
   "camera": {
@@ -117,6 +117,6 @@
   },
   "version": {
     "major": 1,
-    "minor": 4
+    "minor": 5
   }
 }
