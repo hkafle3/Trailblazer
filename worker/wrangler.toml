@@ -1,5 +1,5 @@
 # One Worker serves the app (web/) and the API (/api/*). Run from the repo root: npm run dev
-name = "comet-hunt"
+name = "trailblazer"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
@@ -21,7 +21,7 @@ binding = "ASSETS"   # the old-sky test hook reads its test tile through this (w
 [[d1_databases]]
 binding = "DB"
 database_name = "comet-hunt"
-database_id = "0c2df597-de82-417f-93fb-d932729ecf5a"
+database_id = "889d1284-d5ea-4559-b600-2db40c38c01b"
 migrations_dir = "migrations"
 
 # The one version of each index file the Worker accepts: R2's etag of d1.bin .. d6.bin, which for these single-part

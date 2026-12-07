@@ -1,0 +1,122 @@
+{
+  "assets": [
+    "base_blank",
+    "base_keybindings",
+    "customization/globebrowsing",
+    "events/toggle_sun",
+    "nightsky/nightsky",
+    "scene/digitaluniverse/digitaluniverse",
+    "scene/milkyway/constellations/constellation_art",
+    "scene/milkyway/milkyway/volume",
+    "scene/solarsystem/dwarf_planets/pluto/pluto",
+    "scene/solarsystem/planets/earth/earth",
+    "scene/solarsystem/planets/earth/layers/colorlayers/blue_marble",
+    "scene/solarsystem/planets/earth/layers/heightlayers/blue_marble_height",
+    "scene/solarsystem/planets/earth/layers/nightlayers/earth_at_night_2012",
+    "scene/solarsystem/planets/earth/moon/layers/colorlayers/moon_texture",
+    "scene/solarsystem/planets/earth/noaa-sos/land/blue_marble-blue_marble",
+    "scene/solarsystem/planets/jupiter/layers/colorlayers/jupiter_texture",
+    "scene/solarsystem/planets/mars/layers/colorlayers/mars_texture",
+    "scene/solarsystem/planets/mercury/layers/colorlayers/mercury_texture",
+    "scene/solarsystem/planets/neptune/layers/colorlayers/neptune_texture",
+    "scene/solarsystem/planets/planets",
+    "scene/solarsystem/planets/saturn/layers/colorlayers/saturn_texture",
+    "scene/solarsystem/planets/uranus/layers/colorlayers/uranus_texture",
+    "scene/solarsystem/planets/venus/layers/colorlayers/venus_texture",
+    "scene/solarsystem/sun/glare",
+    "scene/solarsystem/sun/habitablezone",
+    "scene/solarsystem/sun/layers/default_layers",
+    "scene/spherex/spherex"
+  ],
+  "camera": {
+    "altitude": 17000000.0,
+    "anchor": "Earth",
+    "latitude": 58.5877,
+    "longitude": 16.1924,
+    "type": "goToGeo"
+  },
+  "delta_times": [
+    1.0,
+    5.0,
+    30.0,
+    60.0,
+    300.0,
+    1800.0,
+    3600.0,
+    43200.0,
+    86400.0,
+    604800.0,
+    1209600.0,
+    2592000.0,
+    5184000.0,
+    7776000.0,
+    15552000.0,
+    31536000.0,
+    63072000.0,
+    157680000.0,
+    315360000.0,
+    630720000.0
+  ],
+  "mark_nodes": [
+    "Earth",
+    "Mars",
+    "Moon",
+    "Sun",
+    "Venus",
+    "SphereX"
+  ],
+  "meta": {
+    "author": "OpenSpace contributor",
+    "description": "Offline solar system without atmospheres, plus SPHEREx. To use with the patch viewer's (Trailblazer) Show in OpenSpace button.",
+    "license": "MIT License",
+    "name": "SPHEREx",
+    "url": "https://www.openspaceproject.com",
+    "version": "1.0"
+  },
+  "properties": [
+    {
+      "name": "Scene.TitanAtmosphere.Renderable.Enabled",
+      "type": "setPropertyValueSingle",
+      "value": "false"
+    },
+    {
+      "name": "Scene.EarthAtmosphere.Renderable.Enabled",
+      "type": "setPropertyValueSingle",
+      "value": "false"
+    },
+    {
+      "name": "Scene.MarsAtmosphere.Renderable.Enabled",
+      "type": "setPropertyValue",
+      "value": "false"
+    },
+    {
+      "name": "Scene.VenusAtmosphere.Renderable.Enabled",
+      "type": "setPropertyValue",
+      "value": "false"
+    },
+    {
+      "name": "Scene.Earth.Renderable.Layers.ColorLayers.BlendTileLevels",
+      "type": "setPropertyValueSingle",
+      "value": "false"
+    },
+    {
+      "name": "Scene.Earth.Renderable.Layers.NightLayers.BlendTileLevels",
+      "type": "setPropertyValueSingle",
+      "value": "false"
+    },
+    {
+      "name": "Scene.Earth.Renderable.Layers.HeightLayers.BlendTileLevels",
+      "type": "setPropertyValueSingle",
+      "value": "false"
+    }
+  ],
+  "time": {
+    "is_paused": false,
+    "type": "relative",
+    "value": "-1d"
+  },
+  "version": {
+    "major": 1,
+    "minor": 5
+  }
+}

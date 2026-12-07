@@ -32,7 +32,7 @@ warnings.simplefilter('ignore')
 VERSION = 'cold-2026-11-15c'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S3 = 'https://nasa-irsa-spherex.s3.amazonaws.com/'
-API = 'https://comet-hunt.comet-hunt.workers.dev/api/images'
+API = 'https://trailblazer.nasaspaceapp.workers.dev/api/images'
 OUT = os.environ.get('DET_COLD_OUT', '/private/tmp/claude-501/-Users-edkiboma-Projects-yoshi/b096768d-88fe-4be7-90b6-16c0f7f75de8/scratchpad/detector-cold')
 CACHE = OUT + '/cache'
 PIX, OPIX = 6.16, 3.08                       # arcsec: SPHEREx pixel, stack pixel

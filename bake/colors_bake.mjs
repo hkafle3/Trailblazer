@@ -3,7 +3,7 @@
 // the app's /api/cat (so they are stored in its R2 as well), SPHEREx from S3.
 // Writes <out>/result.json and <out>/centre.json, then, with --put, stores them in R2 at colors/v1/<pos>/ (wrangler r2).
 //   node bake/colors_bake.mjs --api http://127.0.0.1:8811 --ra 84.0181 --dec -6.577 --out <dir> [--put local|remote --bucket <b> --config <toml>]
-// Production (Ed, once he has reported the showcase): --api https://comet-hunt.comet-hunt.workers.dev --put remote
+// Production (Ed, once he has reported the showcase): --api https://trailblazer.nasaspaceapp.workers.dev --put remote
 //   --bucket comet-hunt-oldsky --config worker/wrangler.toml
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

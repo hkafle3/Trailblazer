@@ -116,7 +116,7 @@ export function discuss(page) {
     (stateBox.closest('.pstage > *') ?? stateBox).after(form);   // a card of the stage's own (the button sits in Report's section)
     const q = s => form.querySelector(s), ts0 = q('.cf-turnstile');
     // Turnstile: the always-pass test key locally, to match worker/.dev.vars; loaded once, the first time the sheet opens
-    ts0.dataset.sitekey = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '1x00000000000000000000AA' : '0x4AAAAAAGBTgXAx-fdK_qGx';
+    ts0.dataset.sitekey = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '1x00000000000000000000AA' : '0x4AAAAAAGk-KAQqJkBZ4BEF';
     ts = ts0;
     if (!document.querySelector('script[src*="turnstile"]')) document.head.append(Object.assign(document.createElement('script'), { src: 'https://challenges.cloudflare.com/turnstile/v0/api.js', async: true }));
     q('.close').onclick = close;

@@ -97,7 +97,7 @@ Refusals (JSON, CORS headers as above):
 
 ### Turnstile keys
 
-- Live site: site key `0x4AAAAAAGBTgXAx-fdK_qGx` (public, in `data-sitekey` in `web/comet.html`; the widget allows `comet-hunt.comet-hunt.workers.dev` and `localhost`). The secret is a Worker secret, set with `npx wrangler secret put TURNSTILE_SECRET --config worker/wrangler.toml`. Never commit it.
+- Live site: site key `0x4AAAAAAGk-KAQqJkBZ4BEF` (public, in `data-sitekey` in `web/comet.html`; the widget allows `trailblazer.nasaspaceapp.workers.dev`). The secret is a Worker secret, set with `npx wrangler secret put TURNSTILE_SECRET --config worker/wrangler.toml`. Never commit it.
 - Local dev: on `localhost`, `127.0.0.1` and `[::1]` the page swaps in Cloudflare's test site key `1x00000000000000000000AA` (always passes), to match the test secret `1x0000000000000000000000000000000AA` in `worker/.dev.vars` (copy `worker/.dev.vars.example`). No account needed.
 - The test widget hands out the same dummy token, `XXXX.DUMMY.TOKEN.XXXX`, every time. The Worker does not claim that token when siteverify says a test secret checked it, so you can post more than once locally. A real secret refuses the dummy token, so this changes nothing on the live site.
 - To test the real widget locally, put the real secret in `worker/.dev.vars` and remove the localhost swap in `web/comet.html` for that session.
@@ -338,7 +338,7 @@ TAP and Gator both failing                                 503 {"error":"catalog
 The card (`web/timelapse.html`, built in `web/live/colorsworker.js` mode `bright`, arithmetic in `web/live/brightness.js`) groups the exposures into visits, in both bands, from every quality-masked exposure: `qual_frame` > 0, `cc_flags` of both bands `00`, `moon_masked`'s first character 0, `saa_sep` > 5, a magnitude in the band, fainter than 8.0 (W1) / 7.0 (W2), within 2.5 arcsec of the star then; 30-day gaps; at least 3 exposures; the median, error 1.253 std / sqrt(n) with a 0.02 mag floor; "NEOWISE brightest" is the brightest of these visits. This departs on purpose from the decade detector's frozen truth rule (`bake/decade_truth.py` on the detector branches: SNR >= 5, `qi_fact` > 0, at least 5 exposures), which drops a faint star's low-SNR exposures and so its history, or keeps only its brighter ones and reads it bright. The research scores still use the frozen rule; only the app uses this one. Low-SNR magnitudes scatter more, which the error bars show.
 
 ## GET /api/colors?ra=&dec= (R2 OLDSKY)
-A baked Colors result at this spot (`bake/colors_bake.mjs`; the showcase), or `404` and the page offers a live build. The bake's own centre must be within 2 arcsec of the spot asked for. To bake the showcase into production R2 once Ed has reported it: `node bake/colors_bake.mjs --api https://comet-hunt.comet-hunt.workers.dev --ra 84.0181 --dec -6.577 --out <dir> --put remote --bucket comet-hunt-oldsky --config worker/wrangler.toml`.
+A baked Colors result at this spot (`bake/colors_bake.mjs`; the showcase), or `404` and the page offers a live build. The bake's own centre must be within 2 arcsec of the spot asked for. To bake the showcase into production R2 once Ed has reported it: `node bake/colors_bake.mjs --api https://trailblazer.nasaspaceapp.workers.dev --ra 84.0181 --dec -6.577 --out <dir> --put remote --bucket comet-hunt-oldsky --config worker/wrangler.toml`.
 
 ## Planned (not built)
 
@@ -376,4 +376,4 @@ A new spot comes in steps, so each request stays inside the Workers plan's CPU l
 
 ## GET /api/blink?ra=&dec= (R2 OLDSKY)
 
-A baked "Then and now" blink at this spot (`bake/blink_bake.mjs`; the showcase J053604.34-063439.0), or `404`, and the page builds it live. `result.json` holds each band's state, report and checks; `frames_path` (`GET /api/blink/v1/<pos>/frames.bin`) the calibrated frames as float32. To bake the showcase into production R2 once Ed has reported it: `node bake/blink_bake.mjs --api https://comet-hunt.comet-hunt.workers.dev --put remote --region "Orion A" --distance-ly 1250 --dust-k 680`.
+A baked "Then and now" blink at this spot (`bake/blink_bake.mjs`; the showcase J053604.34-063439.0), or `404`, and the page builds it live. `result.json` holds each band's state, report and checks; `frames_path` (`GET /api/blink/v1/<pos>/frames.bin`) the calibrated frames as float32. To bake the showcase into production R2 once Ed has reported it: `node bake/blink_bake.mjs --api https://trailblazer.nasaspaceapp.workers.dev --put remote --region "Orion A" --distance-ly 1250 --dust-k 680`.
