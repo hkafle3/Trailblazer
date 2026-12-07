@@ -1,0 +1,415 @@
+local earth = asset.require("scene/solarsystem/planets/earth/transforms")
+
+-- Current public orbit. A TLE is accurate near its epoch and only approximate
+-- for a visit months away from that epoch. Pointing uses the image coordinates,
+-- so the beam still lands on the patch.
+local omm = asset.resource({
+  Name = "SPHEREx OMM",
+  Type = "UrlSynchronization",
+  Identifier = "satellite_omm_data_spherex",
+  Url = "https://celestrak.org/NORAD/elements/gp.php?CATNR=63182&FORMAT=kvn",
+  Filename = "SPHEREx.txt",
+  SecondsUntilResync = openspace.time.secondsPerDay()
+})
+
+-- Sky-sphere distance used by the JWST pointing assets, in meters.
+local SkyDistance = 9.2e15
+-- One SPHEREx H2RG is about 3.5 degrees on a side (6.15 arcsec/pixel, 2048 pixels).
+local DetectorDegrees = 3.5
+
+local SphereXPosition = {
+  Identifier = "SphereXPosition",
+  Parent = earth.EarthInertial.Identifier,
+  BoundingSphere = 2.0,
+  Transform = {
+    Translation = {
+      Type = "GPTranslation",
+      Observer = earth.EarthInertial.Identifier,
+      File = omm .. "SPHEREx.txt",
+      Format = "OMM"
+    }
+  },
+  GUI = {
+    Name = "SPHEREx Position",
+    Path = "/Solar System/Missions/SPHEREx",
+    Hidden = true,
+    Focusable = false
+  }
+}
+
+local SphereX = {
+  Identifier = "SphereX",
+  Parent = SphereXPosition.Identifier,
+  -- Focus distance. Small enough to orbit the craft, large enough to read the label.
+  BoundingSphere = 40.0,
+  Renderable = {
+    Type = "RenderableLabel",
+    Enabled = true,
+    Text = "SPHEREx",
+    FontSize = 70.0,
+    Size = 4.0,
+    MinMaxSize = { 1, 80 },
+    OrientationOption = "Camera View Direction",
+    BlendMode = "Additive",
+    EnableFading = true,
+    FadeDistances = { 0.05, 8.0 },
+    FadeWidths = { 0.5, 20.0 }
+  },
+  GUI = {
+    Name = "SPHEREx",
+    Path = "/Solar System/Missions/SPHEREx",
+    Description = "NASA SPHEREx, NORAD 63182. Focus this to orbit the spacecraft. Position follows the current CelesTrak orbit."
+  }
+}
+
+local SphereXPatch = {
+  Identifier = "SphereXPatch",
+  -- EarthInertial takes J2000 equatorial coordinates and rotates them into the galactic
+  -- root. RA/Dec map straight onto Position. The barycenter is that galactic root, so a
+  -- position there has to already be galactic.
+  Parent = earth.EarthInertial.Identifier,
+  Transform = {
+    Translation = {
+      Type = "StaticTranslation",
+      Position = { SkyDistance, 0, 0 }
+    }
+  },
+  GUI = {
+    Name = "SPHEREx Patch",
+    Path = "/Solar System/Missions/SPHEREx",
+    Hidden = true,
+    Focusable = false
+  }
+}
+
+local SphereXPointing = {
+  Identifier = "SphereXPointing",
+  Parent = SphereXPosition.Identifier,
+  Transform = {
+    Rotation = {
+      Type = "FixedRotation",
+      -- Directions are measured from this node. +Z tracks the patch.
+      -- xAxisVector is the equatorial-north hint, crossed with +Z so the axes stay square.
+      Attached = "SphereXPointing",
+      -- A plain vector, not the patch node. An object axis is computed in galactic world
+      -- coordinates and then stored as this node's local rotation, which EarthInertial
+      -- rotates into galactic again. ShowPatch sets this to the RA/Dec unit vector.
+      ZAxis = { 1, 0, 0 },
+      XAxis = { 0, 0, 1 },
+      XAxisOrthogonal = true
+    }
+  },
+  GUI = {
+    Name = "SPHEREx Pointing",
+    Path = "/Solar System/Missions/SPHEREx",
+    Hidden = true,
+    Focusable = false
+  }
+}
+
+-- The prism's four corners lie on the axes. A 45 degree roll puts those corners on the
+-- corners of the picture. Radius is the corner distance, so it is the picture's
+-- half-width times sqrt(2).
+local function prism(identifier, name, color, halfWidth)
+  return {
+    Identifier = identifier,
+    Parent = SphereXPointing.Identifier,
+    Transform = {
+      Rotation = {
+        Type = "StaticRotation",
+        Rotation = { 0, 0, math.pi / 4 }
+      }
+    },
+    Renderable = {
+      Type = "RenderablePrism",
+      Enabled = true,
+      Segments = 4,
+      Lines = 4,
+      BaseRadius = 8.0,
+      Radius = halfWidth * math.sqrt(2),
+      Length = SkyDistance,
+      LineWidth = 2.0,
+      Color = color
+    },
+    GUI = {
+      Name = name,
+      Path = "/Solar System/Missions/SPHEREx",
+      Focusable = false
+    }
+  }
+end
+
+-- The picture is the far end of the beam: same parent as the lines, one sky-distance
+-- along +Z. A half turn about X faces the front of the picture back toward SPHEREx.
+-- +X stays east. The page flips the photo vertically so north is up from the craft.
+local SphereXFrame = {
+  Identifier = "SphereXFrame",
+  Parent = SphereXPointing.Identifier,
+  BoundingSphere = 8.0e12,
+  Transform = {
+    Translation = {
+      Type = "StaticTranslation",
+      Position = { 0, 0, SkyDistance }
+    },
+    Rotation = {
+      Type = "StaticRotation",
+      Rotation = { math.pi, 0, 0 }
+    }
+  },
+  Renderable = {
+    Type = "RenderablePlaneImageOnline",
+    Enabled = true,
+    URL = "http://127.0.0.1:8787/api/openspace/frame.png",
+    -- Size is the half-width. The plane then runs from -Size to +Size and meets the orange corners.
+    Size = { 8.03e12, 8.03e12 },
+    MirrorBackside = true,
+    BlendMode = "Normal"
+  },
+  GUI = {
+    Name = "SPHEREx Image",
+    Path = "/Solar System/Missions/SPHEREx",
+    Description = "The patch image, filling the orange field of view at the moment of that visit. Focus this to fly up to the picture."
+  }
+}
+
+local halfDetector = math.rad(DetectorDegrees / 2)
+local SphereXDetectorFov = prism(
+  "SphereXDetectorFov",
+  "SPHEREx Detector Field of View",
+  { 0.45, 0.72, 1.0 },
+  SkyDistance * math.tan(halfDetector)
+)
+
+local SphereXPatchFov = prism(
+  "SphereXPatchFov",
+  "SPHEREx Patch Field of View",
+  { 1.0, 0.62, 0.28 },
+  SkyDistance * math.tan(math.rad(6 / 60) / 2)
+)
+
+local SphereXTrail = {
+  Identifier = "SphereXTrail",
+  Parent = earth.EarthInertial.Identifier,
+  Renderable = {
+    Type = "RenderableTrailOrbit",
+    Translation = {
+      Type = "GPTranslation",
+      Observer = earth.EarthInertial.Identifier,
+      File = omm .. "SPHEREx.txt",
+      Format = "OMM"
+    },
+    RenderBinMode = "PostDeferredTransparent",
+    Color = { 0.45, 0.72, 1.0 },
+    Fade = 1.2,
+    Resolution = 320
+  },
+  GUI = {
+    Name = "SPHEREx Trail",
+    Path = "/Solar System/Missions/SPHEREx",
+    Focusable = false
+  }
+}
+
+local ShowPatch = {
+  Identifier = "os.spherex.ShowPatch",
+  Name = "Show SPHEREx patch",
+  Command = [[
+    if not is_declared("args") then
+      openspace.printError("os.spherex.ShowPatch needs Ra, Dec, Time, and FovArcmin")
+      return
+    end
+
+    local ra = args.Ra
+    local dec = args.Dec
+    local when = args.Time
+    local fovArcmin = args.FovArcmin or 6
+    local detector = args.Detector or "D1"
+    local image = args.Image
+    if ra == nil or dec == nil or when == nil then
+      openspace.printError("os.spherex.ShowPatch needs Ra, Dec, and Time")
+      return
+    end
+
+    local sky = 9.2e15
+
+    -- Patch and pointing both sit under EarthInertial, so the vectors stay equatorial.
+    -- The J2000-to-galactic rotation is applied once, by the parent.
+    local function equatorialUnit(raDeg, decDeg)
+      local a = math.rad(raDeg)
+      local d = math.rad(decDeg)
+      return { math.cos(d) * math.cos(a), math.cos(d) * math.sin(a), math.sin(d) }
+    end
+
+    local function scale(v)
+      return { sky * v[1], sky * v[2], sky * v[3] }
+    end
+
+    openspace.time.setPause(true)
+    openspace.time.setTime(when)
+
+    openspace.setPropertyValueSingle(
+      "Scene.SphereXPatch.Translation.Position",
+      scale(equatorialUnit(ra, dec))
+    )
+    openspace.setPropertyValueSingle(
+      "Scene.SphereXPointing.Rotation.zAxisVector",
+      equatorialUnit(ra, dec)
+    )
+    openspace.setPropertyValueSingle(
+      "Scene.SphereXPointing.Rotation.xAxisVector",
+      equatorialUnit(ra, math.min(89.9, dec + 0.05))
+    )
+
+    local half = math.rad(fovArcmin / 60) / 2
+    -- Half the orange square. The prism corner is that times sqrt(2), so the four lines meet the picture's corners.
+    local halfWidth = sky * math.tan(half)
+    openspace.setPropertyValueSingle(
+      "Scene.SphereXPatchFov.Renderable.Radius",
+      halfWidth * math.sqrt(2)
+    )
+    openspace.setPropertyValueSingle("Scene.SphereXFrame.Renderable.Size", { halfWidth, halfWidth })
+    openspace.setPropertyValueSingle("Scene.SphereXFrame.BoundingSphere", halfWidth * 1.2)
+    if image ~= nil and image ~= "" then
+      openspace.setPropertyValueSingle("Scene.SphereXFrame.Renderable.URL", image)
+    end
+
+    openspace.setPropertyValueSingle("NavigationHandler.OrbitalNavigator.RetargetAnchor", nil)
+    openspace.setPropertyValueSingle("NavigationHandler.OrbitalNavigator.Anchor", "SphereX")
+    openspace.setPropertyValueSingle("NavigationHandler.OrbitalNavigator.Aim", "SphereXPatch")
+
+    openspace.printInfo(
+      string.format("SPHEREx %s at %s, RA %.4f Dec %.4f, patch %.1f arcmin", detector, when, ra, dec, fovArcmin)
+    )
+  ]],
+  Documentation = [[
+    Point SPHEREx at a sky patch and match the orange field of view to that image.
+    Arguments: Ra and Dec in degrees, Time as an ISO timestamp, FovArcmin for the
+    image width, Detector (D1-D6) for the log line, and Image as the address of
+    the picture to put on the frame. The blue prism is the full detector, about
+    3.5 degrees on a side. Focus SPHEREx to orbit the craft, or SPHEREx Image
+    to fly up to the picture.
+  ]],
+  GuiPath = "/SPHEREx",
+  IsLocal = false
+}
+
+local ToggleBeam = {
+  Identifier = "os.spherex.ToggleBeam",
+  Name = "Toggle SPHEREx beam",
+  Command = [[
+    local nodes = { "SphereXFrame", "SphereXDetectorFov", "SphereXPatchFov" }
+    local show
+    if is_declared("args") and args.Visible ~= nil then
+      show = args.Visible and true or false
+    else
+      -- Any piece still drawn hides the whole beam. All three hidden brings it back.
+      show = true
+      for _, id in ipairs(nodes) do
+        if openspace.propertyValue("Scene." .. id .. ".Renderable.Enabled") then
+          show = false
+          break
+        end
+      end
+    end
+    for _, id in ipairs(nodes) do
+      openspace.setPropertyValueSingle("Scene." .. id .. ".Renderable.Enabled", show)
+    end
+    openspace.printInfo(show and "SPHEREx beam on" or "SPHEREx beam off")
+  ]],
+  Documentation = [[
+    Show or hide the photograph and both field-of-view prisms together.
+    The spacecraft, its label, and the orbit trail stay. Call with no
+    arguments to flip. Pass Visible = true or Visible = false to set it.
+    The same three switches are the Enabled boxes under each node.
+  ]],
+  GuiPath = "/SPHEREx",
+  IsLocal = false
+}
+
+local FocusPatch = {
+  Identifier = "os.spherex.FocusPatch",
+  Name = "Focus SPHEREx patch",
+  Command = [[
+    -- The picture's local +Z is the spacecraft: a half turn about X flipped the
+    -- plane to face the craft, which sits one sky-distance out along +Z.
+    -- Stop 2000 km short of the craft, on the picture's side, so the label is behind
+    -- the camera and the view is the exposure. Local +Y points south, so up is -Y
+    -- and east stays to the left, matching the patch page.
+    local sky = 9.2e15
+    local standoff = 2e6
+    local seconds = 10
+    if is_declared("args") and args.Duration ~= nil then
+      seconds = args.Duration
+    end
+
+    openspace.setPropertyValueSingle("NavigationHandler.OrbitalNavigator.RetargetAnchor", nil)
+    openspace.setPropertyValueSingle("NavigationHandler.OrbitalNavigator.RetargetAim", nil)
+    openspace.setPropertyValueSingle("NavigationHandler.PathNavigator.IncludeRoll", true)
+    openspace.setPropertyValueSingle("NavigationHandler.PathNavigator.ApplyIdleBehaviorOnFinish", false)
+
+    openspace.navigation.flyToNavigationState({
+      Anchor = "SphereXFrame",
+      Aim = "",
+      Position = { 0, 0, sky - standoff },
+      Up = { 0, -1, 0 }
+    }, seconds)
+
+    openspace.printInfo("Flying to the SPHEREx picture from the spacecraft")
+  ]],
+  Documentation = [[
+    Fly over 10 seconds to a seat just in front of SPHEREx, looking at the
+    picture the way the exposure was taken: north up, east to the left.
+    The focus becomes the picture, so zooming continues along the beam.
+    Pass Duration in seconds to change the flight time. Does not move the
+    clock, the beam, or the image. Local only.
+  ]],
+  GuiPath = "/SPHEREx",
+  IsLocal = true
+}
+
+asset.onInitialize(function()
+  local elements = openspace.space.readKeplerFile(omm .. "SPHEREx.txt", "OMM")
+  SphereXTrail.Renderable.Period = elements[1].Period / (60 * 60 * 24)
+
+  openspace.addSceneGraphNode(SphereXPosition)
+  openspace.addSceneGraphNode(SphereX)
+  openspace.addSceneGraphNode(SphereXPatch)
+  openspace.addSceneGraphNode(SphereXPointing)
+  openspace.addSceneGraphNode(SphereXFrame)
+  openspace.addSceneGraphNode(SphereXDetectorFov)
+  openspace.addSceneGraphNode(SphereXPatchFov)
+  openspace.addSceneGraphNode(SphereXTrail)
+  openspace.action.registerAction(ShowPatch)
+  openspace.action.registerAction(ToggleBeam)
+  openspace.action.registerAction(FocusPatch)
+end)
+
+asset.onDeinitialize(function()
+  openspace.action.removeAction(FocusPatch)
+  openspace.action.removeAction(ToggleBeam)
+  openspace.action.removeAction(ShowPatch)
+  openspace.removeSceneGraphNode(SphereXTrail)
+  openspace.removeSceneGraphNode(SphereXPatchFov)
+  openspace.removeSceneGraphNode(SphereXDetectorFov)
+  openspace.removeSceneGraphNode(SphereXFrame)
+  openspace.removeSceneGraphNode(SphereXPointing)
+  openspace.removeSceneGraphNode(SphereXPatch)
+  openspace.removeSceneGraphNode(SphereX)
+  openspace.removeSceneGraphNode(SphereXPosition)
+end)
+
+asset.export(SphereX)
+asset.export("ShowPatch", ShowPatch.Identifier)
+asset.export("ToggleBeam", ToggleBeam.Identifier)
+asset.export("FocusPatch", FocusPatch.Identifier)
+
+asset.meta = {
+  Name = "SPHEREx",
+  Description = [[
+    SPHEREx in low Earth orbit, with a detector field of view and a smaller
+    field of view for the patch currently open in the web app.
+  ]],
+  Author = "OpenSpace Team",
+  URL = "https://spherex.caltech.edu",
+  License = "MIT license"
+}
