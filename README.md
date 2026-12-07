@@ -1,6 +1,6 @@
 # Trailblazer
 
-Live site: https://comet-hunt.comet-hunt.workers.dev
+Live site: https://trailblazer.nasaspaceapp.workers.dev
 
 ![Trailblazer Explore: the whole SPHEREx sky as a flat map with comets, deep fields and a timeline](docs/explore.jpg)
 

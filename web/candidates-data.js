@@ -41,7 +41,7 @@ let widget = null;
 function human() {
   if (widget) return widget;
   widget = Object.assign(document.createElement('div'), { className: 'cf-turnstile' });
-  Object.assign(widget.dataset, { sitekey: LOCAL ? '1x00000000000000000000AA' : '0x4AAAAAAGBTgXAx-fdK_qGx', theme: 'dark', size: 'flexible', appearance: 'interaction-only' });
+  Object.assign(widget.dataset, { sitekey: LOCAL ? '1x00000000000000000000AA' : '0x4AAAAAAGk-KAQqJkBZ4BEF', theme: 'dark', size: 'flexible', appearance: 'interaction-only' });
   document.body.append(widget);
   if (window.turnstile) window.turnstile.render(widget);
   else if (!document.querySelector('script[src*="turnstile"]')) document.head.append(Object.assign(document.createElement('script'), { src: 'https://challenges.cloudflare.com/turnstile/v0/api.js', async: true }));
